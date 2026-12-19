@@ -2,6 +2,8 @@
 const palette = (name, ink, light) => ({
   name, ink: ink.split(' ').map(c => '#' + c), light: light.split(' ').map(c => '#' + c)
 })
+const blueHour = palette('Blue Hour','e8fdff 8fe3f5 8abaff 214ef5 083f56 8d74ff','071a39 083f56 528ed1 101826')
+// Saved projects address palettes by index. Keep new palettes at the end.
 export const PALETTES = [
   palette('Afterglow','ffda29 ff9213 ff4815 ff389f ff8bc7 ffd2bf','ffefdc ffd7da ff86ca fff2dc'),
   palette('Ultramarine','ffe573 ff9c42 ff5037 323cff 82abff ffcde0','1442ee 5bafff 146aff 102ce8'),
@@ -14,7 +16,8 @@ export const PALETTES = [
   palette('Nightfall','ffc3ea f254b0 964dff 1f2a94 4978c8 b4c9f9','2f3aa2 3865ad 996c9a 323598'),
   palette('Persimmon','fff58f ffbd25 ff5908 f3271c ff61dd 9a97ff','ff6e01 ff8b14 ff4911 ff8d02'),
   palette('Tidal','f8cf9c ffa8bc d880b0 2049b7 33a5f8 b5e6ef','1f3998 81d8fb ffb9e6 1a5aad'),
-  palette('Fresco','fafdca ffbb7a f0656f b47e96 67969d aed5c6','81a8af eeb5bc ffa19c a79ba7')
+  palette('Fresco','fafdca ffbb7a f0656f b47e96 67969d aed5c6','81a8af eeb5bc ffa19c a79ba7'),
+  blueHour
 ]
 export const BACKGROUNDS = ['Horizon','Vertical','Radiant','Prism','Solid']
 export const clamp = (x,lo=0,hi=1) => Math.max(lo,Math.min(hi,x))
@@ -34,36 +37,60 @@ export const defaults = {softness:42, bloom:48, grain:20}
 export function rectangle(n, x,y,w,h,color,opacity=1,frame=false) {
   return {kind:frame?'frame':'rect',box:[x/n,y/n,(x+w)/n,(y+h)/n],color,opacity}
 }
+export function blankCanvas(palette) {
+  return {version:1, name:'Untitled', grid:19, palette, background:0, solid:'#ffefdc',
+    ...defaults, seed:943716, ops:[]}
+}
 export function starter() {
-  const doc = {version:1,name:'Untitled', grid:19, palette:0, background:0, solid:'#ffefdc',
-    ...defaults,seed:943716, ops:[]}
-  // A broad warm heart and two offset translucent shapes catching the light.
-  const pane = (...args) => doc.ops.push(rectangle(19,...args))
-  pane(3,5,7,5,4,.34)
-  pane(10,3,5,6,4,.33)
-  pane(11,4,3,4,5,.69)
-  pane(5,8,10,7,3,.31)
-  pane(4,10,5,4,5,.42)
-  pane(13,8,3,6,3,.34)
-  pane(11,11,5,4,3,.66)
-  pane(6,12,5,4,4,.45)
-  pane(4,5,5,3,0,.91)
-  pane(7,4,3,4,0,.74)
-  pane(8,3,1,2,0,.9)
-  pane(8,5,3,4,1,.73)
-  pane(10,6,3,5,1,.82)
-  pane(12,7,3,2,3,.69)
-  pane(6,7,6,6,1,.78)
-  pane(4,9,5,2,1,.83)
-  pane(6,10,5,4,2,.8)
-  pane(8,7,5,5,2,.88)
-  pane(7,9,4,4,2,.95)
-  pane(11,10,3,3,1,.79)
-  pane(9,12,3,3,1,.86)
-  pane(10,13,1,2,0,.81)
-  pane(11,11,2,2,2,.8)
-  pane(8,10,4,2,2,.63)
-  pane(5,12,1,3,3,.42)
+  const doc = {...blankCanvas(PALETTES.indexOf(blueHour)), grid:21, background:2,
+    solid:'#101826', softness:37, bloom:52, grain:22, seed:201224}
+  // Separate washes let the light pass through both windows and remain editable.
+  const light = (color,opacity,radius,pts) => doc.ops.push({kind:'wash',color,opacity,radius,pts})
+  light(1,.71,.47,[.09,.42,.36,.34])
+  light(5,.58,.38,[.51,.81,.76,.67])
+  light(3,.6,.42,[.76,.09,.82,.29])
+  light(4,.37,.54,[.07,.91,.21,.88])
+
+  // Offset frames echo the two panes of the Blox mark.
+  const pane = (...args) => doc.ops.push(rectangle(doc.grid,...args))
+  pane(3,9,9,9,3,.31,true)
+  pane(9,3,9,9,1,.4,true)
+  pane(4,8,8,4,5,.26)
+  pane(10,10,7,3,0,.15)
+  pane(4,9,4,8,3,.46)
+  pane(7,13,6,5,5,.33)
+  pane(12,4,5,5,3,.49)
+  pane(11,4,3,7,4,.33)
+
+  // The two bands pass over one another on opposite sides of the center.
+  pane(3,8,3,7,3,.85)
+  pane(3,14,5,3,5,.81)
+  pane(4,16,6,2,2,.68)
+  pane(7,15,5,2,3,.6)
+  pane(10,12,3,5,1,.89)
+  pane(10,10,6,3,1,.75)
+  pane(13,10,4,2,0,.59)
+  pane(15,7,3,5,2,.76)
+  pane(16,4,2,5,5,.67)
+  pane(13,3,4,3,3,.76)
+  pane(9,3,6,2,2,.83)
+  pane(8,4,3,6,1,.83)
+  pane(7,7,3,3,0,.57)
+  pane(4,8,5,2,0,.79)
+  pane(4,9,2,3,1,.59)
+
+  // Reflected highlights and recessed blue centers.
+  pane(10,12,1,3,0,.82)
+  pane(14,10,2,1,0,.65)
+  pane(17,4,1,2,0,.79)
+  pane(5,14,2,1,2,.75)
+  pane(3,17,1,1,5,.65)
+  pane(6,6,1,1,1,.82)
+  pane(14,14,1,1,2,.96)
+  pane(6,11,4,4,4,.4)
+  pane(6,12,3,2,4,.46)
+  pane(11,5,3,4,4,.46)
+  pane(13,7,2,3,4,.41)
   return doc
 }
 

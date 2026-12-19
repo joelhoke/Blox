@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {coverage,paintLayer,PALETTES,starter,remix,rectangle,validate} from '../dist/painting.js'
+import {coverage,paintLayer,PALETTES,starter,blankCanvas,remix,rectangle,validate} from '../dist/painting.js'
 import {readProject,projectBlob} from '../dist/storage.js'
 
 const n=19, pal=PALETTES[0]
@@ -83,4 +83,22 @@ test('project serialization and import preserve every editable mark and effect',
   await assert.rejects(()=>readProject(projectBlob({...d,grid:200})))
   await assert.rejects(()=>readProject(projectBlob({...d,ops:[{kind:'invalid'}]})))
   await assert.rejects(()=>readProject(new Blob(['broken JSON'])))
+})
+
+test('Blue Hour loads as fresh editable geometry without changing earlier palette IDs',async()=>{
+  const example=starter()
+  assert.equal(PALETTES[example.palette].name,'Blue Hour')
+  assert.equal(PALETTES[0].name,'Afterglow')
+  assert.equal(PALETTES[11].name,'Fresco')
+  assert.equal(example.grid,21)
+  assert.ok(example.ops.some(op=>op.kind==='wash'))
+  assert.ok(example.ops.some(op=>op.kind==='frame'))
+  assert.ok(example.ops.every(op=>Number.isInteger(op.color)))
+  assert.deepEqual(await readProject(projectBlob(example)),example)
+  example.ops.length=0
+  assert.ok(starter().ops.length)
+  const blank=blankCanvas(example.palette)
+  assert.ok(validate(blank))
+  assert.equal(blank.grid,19)
+  assert.equal(blank.ops.length,0)
 })

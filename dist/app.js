@@ -1,4 +1,4 @@
-import {PALETTES,BACKGROUNDS,resolve,starter,remix,newSeed,validate,clamp,defaults,rectangle,hexRGB} from './painting.js'
+import {PALETTES,BACKGROUNDS,resolve,starter,blankCanvas,remix,newSeed,validate,clamp,defaults,rectangle,hexRGB} from './painting.js'
 import {Renderer,backdrop} from './render.js'
 import {restore,persist,download,projectBlob,readProject} from './storage.js'
 import {initIcons,icon} from './icons.js'
@@ -491,7 +491,7 @@ on('project',()=>menu($('project'),item=>{
   item('Open project',()=>$('openFile').click(),'open')
   item('Save project',projectFile,'file','.blox')
   pop.append(document.createElement('hr'))
-  item('New canvas',()=>{commit({...starter(),ops:[],palette:doc.palette});resetZoom()},'plus')
+  item('New canvas',()=>{commit(blankCanvas(doc.palette));resetZoom()},'plus')
   item('Restore example',()=>{commit(starter());color=2;showColors();selectTool('brush');resetZoom()},'reset')
 },'left'))
 on('export',()=>menu($('export'),item=>{
