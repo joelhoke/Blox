@@ -83,12 +83,15 @@
       <section class="panel settings">
         <div class="row">
           <h2>Canvas</h2>
-          <button class="subtle" id="toggleGrid" data-icon="grid" data-tip="Show grid · G" aria-pressed="false" aria-label="Show grid"></button>
+          <div class="row canvasActions">
+            <button id="clear" aria-label="Clear canvas" data-tip="Clear canvas"><i data-icon="clear"></i>Clear</button>
+            <span class="separator"></span>
+            <button class="subtle" id="toggleGrid" data-icon="grid" data-tip="Show grid · G" aria-pressed="false" aria-label="Show grid"></button>
+          </div>
         </div>
         <div class="row setting"><label for="gridSize">Grid size</label><div class="select"><select id="gridSize" aria-label="Grid size"></select><i data-icon="chevron"></i></div></div>
         <div class="row setting"><span>Background</span><button id="background" class="select trigger" aria-label="Choose background" aria-haspopup="true"><canvas id="mini" width="96" height="96"></canvas><span id="backgroundName"></span><i data-icon="chevron"></i></button></div>
       </section>
-      <div class="clearRow"><button class="action" id="clear"><i data-icon="clear"></i>Clear canvas</button></div>
     </aside>
   </main>
   <div id="popover" popover="auto"></div>
