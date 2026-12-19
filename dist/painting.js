@@ -3,6 +3,7 @@ const palette = (name, ink, light) => ({
   name, ink: ink.split(' ').map(c => '#' + c), light: light.split(' ').map(c => '#' + c)
 })
 const blueHour = palette('Blue Hour','e8fdff 8fe3f5 8abaff 214ef5 083f56 8d74ff','071a39 083f56 528ed1 101826')
+const firstLight = palette('First Light','ffdae9 8fe3f5 8abaff 214ef5 083f56 8d74ff','f7fcff d4f6fc e0e7ff ffe6f1')
 // Saved projects address palettes by index. Keep new palettes at the end.
 export const PALETTES = [
   palette('Afterglow','ffda29 ff9213 ff4815 ff389f ff8bc7 ffd2bf','ffefdc ffd7da ff86ca fff2dc'),
@@ -17,7 +18,8 @@ export const PALETTES = [
   palette('Persimmon','fff58f ffbd25 ff5908 f3271c ff61dd 9a97ff','ff6e01 ff8b14 ff4911 ff8d02'),
   palette('Tidal','f8cf9c ffa8bc d880b0 2049b7 33a5f8 b5e6ef','1f3998 81d8fb ffb9e6 1a5aad'),
   palette('Fresco','fafdca ffbb7a f0656f b47e96 67969d aed5c6','81a8af eeb5bc ffa19c a79ba7'),
-  blueHour
+  blueHour,
+  firstLight
 ]
 export const BACKGROUNDS = ['Horizon','Vertical','Radiant','Prism','Solid']
 export const clamp = (x,lo=0,hi=1) => Math.max(lo,Math.min(hi,x))
@@ -42,17 +44,17 @@ export function blankCanvas(palette) {
     ...defaults, seed:943716, ops:[]}
 }
 export function starter() {
-  const doc = {...blankCanvas(PALETTES.indexOf(blueHour)), grid:21, background:2,
-    solid:'#101826', softness:37, bloom:52, grain:22, seed:201224}
-  // Separate washes let the light pass through both windows and remain editable.
+  const doc = {...blankCanvas(PALETTES.indexOf(firstLight)), grid:23, background:BACKGROUNDS.indexOf('Solid'),
+    solid:'#ffffff', softness:37, bloom:30, grain:22, seed:201224}
+  // Two short arcs follow the panes, leaving the outer paper white.
   const light = (color,opacity,radius,pts) => doc.ops.push({kind:'wash',color,opacity,radius,pts})
-  light(1,.71,.47,[.09,.42,.36,.34])
-  light(5,.58,.38,[.51,.81,.76,.67])
-  light(3,.6,.42,[.76,.09,.82,.29])
-  light(4,.37,.54,[.07,.91,.21,.88])
+  light(1,.56,.16,[.24,.45,.29,.39,.38,.33,.47,.29])
+  light(2,.48,.14,[.5,.26,.62,.23,.73,.25])
+  light(5,.48,.155,[.4,.77,.53,.735,.65,.65])
+  light(0,.97,.13,[.695,.635,.77,.555])
 
-  // Offset frames echo the two panes of the Blox mark.
-  const pane = (...args) => doc.ops.push(rectangle(doc.grid,...args))
+  // Center the original 21-cell arrangement inside an extra cell of white margin.
+  const pane = (x,y,...args) => doc.ops.push(rectangle(doc.grid,x+1,y+1,...args))
   pane(3,9,9,9,3,.31,true)
   pane(9,3,9,9,1,.4,true)
   pane(4,8,8,4,5,.26)

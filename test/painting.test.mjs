@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {coverage,paintLayer,PALETTES,starter,blankCanvas,remix,rectangle,validate} from '../dist/painting.js'
+import {BACKGROUNDS,coverage,paintLayer,PALETTES,starter,blankCanvas,remix,rectangle,validate} from '../dist/painting.js'
 import {readProject,projectBlob} from '../dist/storage.js'
 
 const n=19, pal=PALETTES[0]
@@ -85,13 +85,14 @@ test('project serialization and import preserve every editable mark and effect',
   await assert.rejects(()=>readProject(new Blob(['broken JSON'])))
 })
 
-test('Blue Hour loads as fresh editable geometry without changing earlier palette IDs',async()=>{
+test('First Light loads as fresh editable geometry without changing earlier palette IDs',async()=>{
   const example=starter()
-  assert.equal(PALETTES[example.palette].name,'Blue Hour')
+  assert.equal(PALETTES[example.palette].name,'First Light')
   assert.equal(PALETTES[0].name,'Afterglow')
   assert.equal(PALETTES[11].name,'Fresco')
-  assert.equal(example.grid,21)
-  assert.ok(example.ops.some(op=>op.kind==='wash'))
+  assert.equal(PALETTES[12].name,'Blue Hour')
+  assert.equal(PALETTES[12].ink[0],'#e8fdff')
+  assert.equal(example.grid,23)
   assert.ok(example.ops.some(op=>op.kind==='frame'))
   assert.ok(example.ops.every(op=>Number.isInteger(op.color)))
   assert.deepEqual(await readProject(projectBlob(example)),example)
@@ -101,4 +102,15 @@ test('Blue Hour loads as fresh editable geometry without changing earlier palett
   assert.ok(validate(blank))
   assert.equal(blank.grid,19)
   assert.equal(blank.ops.length,0)
+})
+
+test('the starter has white margins and separate cool and blush washes',()=>{
+  const d=starter(), p=PALETTES[d.palette]
+  assert.equal(BACKGROUNDS[d.background],'Solid')
+  assert.equal(d.solid,'#ffffff')
+  const washes=d.ops.filter(op=>op.kind==='wash')
+  assert.deepEqual(washes.map(op=>p.ink[op.color]),['#8fe3f5','#8abaff','#8d74ff','#ffdae9'])
+  for(const wash of washes) {
+    assert.ok(wash.pts.every(x=>x>wash.radius && x<1-wash.radius))
+  }
 })
