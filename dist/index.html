@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Blox — Color studio</title>
+  <meta name="description" content="Paint luminous, layered compositions with soft color, sharp squares and a touch of grain.">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" as="font" href="font/inter.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="mark.svg" alt="">Blox</div>
+    <span class="separator branding"></span>
+    <button class="project trigger" id="project" aria-haspopup="true"><span id="title">Untitled</span><i data-icon="chevron"></i></button>
+    <span id="saved" data-tip="Saved in this browser" role="img" aria-label="Saved in this browser"><i data-icon="saved"></i></span>
+    <span class="spacer"></span>
+    <div class="history">
+      <button id="undo" class="square" data-icon="undo" aria-label="Undo" data-tip="Undo · ⌘Z" disabled></button>
+      <button id="redo" class="square" data-icon="redo" aria-label="Redo" data-tip="Redo · ⇧⌘Z" disabled></button>
+    </div>
+    <span class="separator actions"></span>
+    <button id="remix" class="action" data-tip="Generate a new arrangement · R" aria-label="Remix"><i data-icon="remix"></i><span>Remix</span></button>
+    <button id="export" class="action primary" aria-label="Export" aria-haspopup="true"><i data-icon="export"></i><span>Export</span></button>
+  </header>
+  <main>
+    <section id="workspace" aria-label="Painting workspace">
+      <div id="viewport">
+        <div id="artwork">
+          <canvas id="canvas" aria-label="Composition. Drag to paint or use the tools to change the canvas."></canvas>
+          <div id="guide" hidden></div>
+          <div id="cursor" hidden></div>
+        </div>
+      </div>
+      <nav id="toolbar" class="floating" aria-label="Painting tools">
+        <button class="tool" data-tool="brush" data-icon="brush" data-tip="Brush · B" aria-label="Brush" aria-pressed="true"></button>
+        <button class="tool" data-tool="wash" data-icon="wash" data-tip="Wash · W" aria-label="Wash"></button>
+        <button class="tool" data-tool="rect" data-icon="rect" data-tip="Rectangle · U" aria-label="Rectangle"></button>
+        <button class="tool" data-tool="erase" data-icon="erase" data-tip="Eraser · E" aria-label="Eraser"></button>
+        <button class="tool" data-tool="picker" data-icon="picker" data-tip="Eyedropper · I" aria-label="Eyedropper"></button>
+        <span class="line"></span>
+        <button class="tool" data-tool="hand" data-icon="hand" data-tip="Pan · H or hold Space" aria-label="Pan"></button>
+      </nav>
+      <div id="zoom" class="floating" aria-label="View controls">
+        <button data-icon="minus" id="zoomOut" aria-label="Zoom out" data-tip="Zoom out · −"></button>
+        <button id="zoomValue" data-tip="Reset zoom · 0">100%</button>
+        <button data-icon="plus" id="zoomIn" aria-label="Zoom in" data-tip="Zoom in · +"></button>
+        <span class="separator"></span>
+        <button data-icon="fit" id="fit" aria-label="Fit canvas" data-tip="Fit canvas · F"></button>
+      </div>
+      <div id="quickTools" class="floating">
+        <div id="quickColors" role="group" aria-label="Quick colors"></div>
+        <div id="quickRadius"><i data-icon="brush"></i><input type="range" aria-label="Quick radius" id="quickSlider" min="0.5" max="9" step="0.5" class="range"><output for="quickSlider" id="quickValue"></output></div>
+      </div>
+      <button id="help" data-icon="help" aria-label="Help and shortcuts" data-tip="Help and shortcuts · ?"></button>
+      <button id="mobileSettings" class="floating" aria-label="Open settings" data-icon="settings" aria-expanded="false"></button>
+    </section>
+    <div id="scrim" hidden></div>
+    <aside id="sidebar" aria-label="Painting controls">
+      <div class="tray"><span></span><button id="closeTray" class="square" aria-label="Close settings" data-icon="close"></button></div>
+      <section class="panel colors">
+        <div class="row">
+          <h2>Palette</h2>
+          <div class="row paletteActions">
+            <button class="trigger" id="palette" aria-haspopup="true"><span id="paletteName">Afterglow</span><i data-icon="chevron"></i></button>
+            <button class="subtle" id="recolor" data-tip="Recolor composition · C" data-icon="recolor" aria-label="Recolor composition"></button>
+          </div>
+        </div>
+        <div id="swatches" role="group" aria-label="Paint colors"></div>
+      </section>
+      <section class="panel brush">
+        <div class="row"><h2 id="toolTitle">Brush</h2><button id="resetBrush" class="subtle" data-icon="reset" data-tip="Reset tool settings" aria-label="Reset tool settings"></button></div>
+        <div id="modes" class="segments" aria-label="Brush mode" role="group"></div>
+        <p id="toolNote" hidden></p>
+        <div id="brushSliders"></div>
+      </section>
+      <section class="panel effects">
+        <div class="row"><h2>Effects</h2><button class="subtle" id="resetEffects" data-icon="reset" data-tip="Reset effects" aria-label="Reset effects"></button></div>
+        <div id="effectsSliders"></div>
+      </section>
+      <section class="panel settings">
+        <div class="row">
+          <h2>Canvas</h2>
+          <button class="subtle" id="toggleGrid" data-icon="grid" data-tip="Show grid · G" aria-pressed="false" aria-label="Show grid"></button>
+        </div>
+        <div class="row setting"><label for="gridSize">Grid size</label><div class="select"><select id="gridSize" aria-label="Grid size"></select><i data-icon="chevron"></i></div></div>
+        <div class="row setting"><span>Background</span><button id="background" class="select trigger" aria-label="Choose background" aria-haspopup="true"><canvas id="mini" width="96" height="96"></canvas><span id="backgroundName"></span><i data-icon="chevron"></i></button></div>
+      </section>
+      <div class="clearRow"><button class="action" id="clear"><i data-icon="clear"></i>Clear canvas</button></div>
+    </aside>
+  </main>
+  <div id="popover" popover="auto"></div>
+  <div id="tooltip" hidden></div>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+  <dialog id="dialog"><div id="dialogContent"></div></dialog>
+  <input type="file" id="openFile" accept=".blox,application/json" hidden>
+  <script src="app.js" type="module"></script>
+</body>
+</html>
