@@ -1,3 +1,5 @@
+import firstLightProject from './first-light.blox.json' with {type:'json'}
+
 // Colors are stored as palette slots so even overlapping strokes can be recolored.
 const palette = (name, ink, light) => ({
   name, ink: ink.split(' ').map(c => '#' + c), light: light.split(' ').map(c => '#' + c)
@@ -45,97 +47,9 @@ export function blankCanvas(palette) {
   return {version:1, name:'Untitled', grid:19, palette, background:0, solid:'#ffefdc',
     ...defaults, seed:943716, ops:[]}
 }
+// Use a fresh copy on each restore, including all editable brush paths.
 export function starter() {
-  const doc = {...blankCanvas(PALETTES.indexOf(firstLight)), grid:23, background:BACKGROUNDS.indexOf('Solid'),
-    solid:'#ffffff', softness:37, bloom:30, grain:22, seed:201224}
-  addAuroraWash(doc)
-
-  // Center the original 21-cell arrangement inside an extra cell of white margin.
-  const pane = (x,y,...args) => doc.ops.push(rectangle(doc.grid,x+1,y+1,...args))
-  pane(3,9,9,9,3,.31,true)
-  pane(9,3,9,9,1,.4,true)
-  pane(4,8,8,4,5,.26)
-  pane(10,10,7,3,0,.15)
-  pane(4,9,4,8,3,.46)
-  pane(7,13,6,5,5,.33)
-  pane(12,4,5,5,3,.49)
-  pane(11,4,3,7,4,.33)
-
-  // The two bands pass over one another on opposite sides of the center.
-  pane(3,8,3,7,3,.85)
-  pane(3,14,5,3,5,.81)
-  pane(4,16,6,2,2,.68)
-  pane(7,15,5,2,3,.6)
-  pane(10,12,3,5,1,.89)
-  pane(10,10,6,3,1,.75)
-  pane(13,10,4,2,0,.59)
-  pane(15,7,3,5,2,.76)
-  pane(16,4,2,5,5,.67)
-  pane(13,3,4,3,3,.76)
-  pane(9,3,6,2,2,.83)
-  pane(8,4,3,6,1,.83)
-  pane(7,7,3,3,0,.57)
-  pane(4,8,5,2,0,.79)
-  pane(4,9,2,3,1,.59)
-
-  // Reflected highlights and recessed blue centers.
-  pane(10,12,1,3,0,.82)
-  pane(14,10,2,1,0,.65)
-  pane(17,4,1,2,0,.79)
-  pane(5,14,2,1,2,.75)
-  pane(3,17,1,1,5,.65)
-  pane(6,6,1,1,1,.82)
-  pane(14,14,1,1,2,.96)
-  pane(6,11,4,4,4,.4)
-  pane(6,12,3,2,4,.46)
-  pane(11,5,3,4,4,.46)
-  pane(13,7,2,3,4,.41)
-  return doc
-}
-
-function addAuroraWash(doc) {
-  const pink=0, teal=1, sky=2, blue=3, violet=5
-  const slope=Math.tan(35*Math.PI/180)
-  const axis=x=>.5+(.5-x)*slope
-
-  // Each pair is a horizontal position and an offset from the diagonal.
-  function wash(color,opacity,radius,path,kind='wash') {
-    const pts=path.map((v,i)=>i%2 ? axis(path[i-1])+v : v)
-    doc.ops.push({kind,color,opacity,radius,pts})
-  }
-  // Wide fields fade back to white on both sides.
-  wash(violet,.17,.134,[0,-.023,.12,-.051,.23,-.048,.34,-.013])
-  wash(pink,.32,.119,[.19,-.053,.3,-.066,.45,-.022,.5,-.014])
-  wash(teal,.25,.136,[.29,.008,.44,.016,.58,-.004,.66,-.027])
-  wash(blue,.14,.129,[.54,.02,.65,.041,.76,.029,.86,0])
-  wash(violet,.19,.122,[.73,-.001,.84,-.034,.91,-.02,1,.024])
-  wash(pink,.38,.11,[.84,.038,.92,.035,1,.068])
-
-  // Narrower strands cross and catch the light at the folds.
-  wash(blue,.24,.071,[0,.035,.08,.032,.156,-.001,.24,-.014,.31,.003])
-  wash(violet,.29,.064,[.06,.037,.15,.01,.23,.008,.31,.035,.37,.041])
-  wash(sky,.34,.065,[.18,.005,.26,.019,.34,.048,.4,.052,.46,.038,.53,-.003,.59,-.043])
-  wash(teal,.46,.056,[.24,-.011,.31,.016,.385,.031,.46,.008,.52,-.03,.58,-.047,.625,-.047,.7,-.03])
-  wash(blue,.28,.064,[.425,.058,.51,.029,.575,.015,.64,.017,.69,.021,.79,.06])
-  wash(violet,.32,.055,[.57,.02,.63,.016,.71,.04,.77,.045,.86,.026,.935,-.006,1,-.014])
-  wash(sky,.31,.05,[.58,-.029,.635,-.03,.715,-.014,.785,-.013,.86,-.035,.96,-.043])
-  wash(pink,.84,.058,[.73,.061,.79,.057,.856,.054,.917,.045,1,.073])
-  wash(pink,.83,.052,[0,-.085,.063,-.065,.145,-.029,.22,-.017,.29,-.027])
-  wash(teal,.55,.05,[.784,.01,.86,-.005,.92,-.029,1,-.018])
-  wash(teal,.47,.047,[0,.031,.068,.01,.118,-.027,.152,-.046,.24,-.067])
-
-  // Lift pigment for highlights without changing any of the blocks.
-  wash(teal,.3,.038,[.16,-.02,.216,-.019,.295,.009,.372,.025,.42,.017,.48,-.007,.544,-.037],'unwash')
-  wash(teal,.32,.026,[.53,-.037,.596,-.043,.64,-.039,.709,-.014,.77,-.003,.836,-.011,.94,-.042,1,-.05],'unwash')
-  const groups=[[3,5],[7,12],[17,18],[20,23],[25,30],[33,34],[36,45]]
-  for(const [start,end] of groups) for(let i=start;i<=end;i++) {
-    const x=(i+.5)/48
-    const y=axis(x)+.015+.032*Math.sin(14*x+2.2)+.029*(x-.5)
-    const height=.098+.046*Math.sin(i*32.76)
-    const color=i%5===0 ? pink : i%4===0 ? sky : teal
-    const opacity=.1+.04*Math.sin(i*23.73), radius=.007+.006*Math.cos(i*4)**2
-    doc.ops.push({kind:color===teal?'unwash':'wash',color,opacity,radius,pts:[x,y,x+.016,y-height]})
-  }
+  return structuredClone(firstLightProject)
 }
 
 // Build fresh arrangements in grid coordinates. The result shares the painting format.

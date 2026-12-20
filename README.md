@@ -20,4 +20,6 @@ The latest composition autosaves to IndexedDB in this browser and origin. Undo h
 
 ## How it works
 
+The starting artwork is an editable Blox project in `dist/first-light.blox.json`. A fresh session and **Restore example** each load a separate copy. Existing autosaves take precedence on startup.
+
 The project stores normalized paths and rectangles, palette indices or custom colors, seeds, background and effects. The renderer keeps sharp grid coverage separate from a continuous wash, diffuses a copy of the ink for softened transitions and adds seeded grain. Export uses the same rendering pipeline at full size. Only the files in `dist` are served. Inter is included under its OFL license.

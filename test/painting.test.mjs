@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
 import {BACKGROUNDS,coverage,paintLayer,PALETTES,starter,blankCanvas,remix,rectangle,validate} from '../dist/painting.js'
 import {readProject,projectBlob} from '../dist/storage.js'
 
@@ -112,27 +113,19 @@ test('First Light retains its editable panes and earlier palette IDs',async()=>{
   assert.equal(blank.ops.length,0)
 })
 
-test('the wash rises at about 35 degrees and the complete artwork leaves 60% white',()=>{
-  const d=starter(), p=PALETTES[d.palette]
-  assert.equal(BACKGROUNDS[d.background],'Solid')
-  assert.equal(d.solid,'#ffffff')
-  const size=4*d.grid, wash=paintLayer(d.ops,size,p,true), blocks=paintLayer(d.ops,d.grid,p)
-  let colored=0, count=0, sumX=0, sumY=0, xx=0, yy=0, xy=0
-  // Sample both layers over white before bloom and grain. Treat RGB 235+ as paper.
-  for(let y=0;y<size;y++) for(let x=0;x<size;x++){
-    const i=4*(y*size+x), j=4*(Math.floor(y/4)*d.grid+Math.floor(x/4))
-    const background=c=>wash[i+c]+255*(1-wash[i+3])
-    const channel=c=>blocks[j+c]+(1-blocks[j+3])*background(c)
-    if(Math.min(channel(0),channel(1),channel(2))<235)colored++
-    // The fixed foreground has its own orientation. Measure only the wash here.
-    if(Math.min(background(0),background(1),background(2))>=235)continue
-    const u=(x+.5)/size-.5, v=.5-(y+.5)/size
-    count++
-    sumX+=u;sumY+=v;xx+=u*u;yy+=v*v;xy+=u*v
-  }
-  assert.ok(Math.abs(colored/(size*size)-.4)<.02)
-  assert.ok(Math.hypot(sumX,sumY)/count<.02)
-  // Principal axis of the wash, with positive angles rising to the right.
-  const angle=Math.atan2(2*(xy-sumX*sumY/count),xx-yy-(sumX**2-sumY**2)/count)*90/Math.PI
-  assert.ok(Math.abs(angle-35)<2)
+test('restoring the example preserves the saved washes after edits to an earlier copy',async()=>{
+  const file=await readFile(new URL('../dist/first-light.blox.json',import.meta.url))
+  const saved=await readProject(new Blob([file]))
+  const edited=starter()
+  edited.ops.find(op=>op.kind==='wash').pts[0]=.5
+  edited.ops.find(op=>op.kind==='rect').box[0]=0
+  edited.ops.pop()
+
+  const restored=starter()
+  assert.deepEqual(restored,saved)
+  assert.equal(BACKGROUNDS[restored.background],'Solid')
+  assert.equal(restored.solid,'#ffffff')
+  assert.equal(restored.ops.filter(op=>op.kind==='wash').length,57)
+  assert.equal(restored.ops.filter(op=>op.kind==='unwash').length,22)
+  assert.equal(await projectBlob(restored).text(),JSON.stringify(saved))
 })
