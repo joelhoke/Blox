@@ -85,13 +85,15 @@ test('project serialization and import preserve every editable mark and effect',
   await assert.rejects(()=>readProject(new Blob(['broken JSON'])))
 })
 
-test('First Light loads as fresh editable geometry without changing earlier palette IDs',async()=>{
+test('Aurora loads as fresh editable geometry without changing earlier palette IDs',async()=>{
   const example=starter()
-  assert.equal(PALETTES[example.palette].name,'First Light')
+  assert.equal(PALETTES[example.palette].name,'Aurora')
   assert.equal(PALETTES[0].name,'Afterglow')
   assert.equal(PALETTES[11].name,'Fresco')
   assert.equal(PALETTES[12].name,'Blue Hour')
   assert.equal(PALETTES[12].ink[0],'#e8fdff')
+  assert.equal(PALETTES[13].name,'First Light')
+  assert.equal(PALETTES[13].ink[0],'#ffdae9')
   assert.equal(example.grid,23)
   assert.ok(example.ops.some(op=>op.kind==='frame'))
   assert.ok(example.ops.every(op=>Number.isInteger(op.color)))
@@ -104,13 +106,24 @@ test('First Light loads as fresh editable geometry without changing earlier pale
   assert.equal(blank.ops.length,0)
 })
 
-test('the starter has white margins and separate cool and blush washes',()=>{
+test('the aurora crosses the center at about 35 degrees and leaves 60% white',()=>{
   const d=starter(), p=PALETTES[d.palette]
   assert.equal(BACKGROUNDS[d.background],'Solid')
   assert.equal(d.solid,'#ffffff')
-  const washes=d.ops.filter(op=>op.kind==='wash')
-  assert.deepEqual(washes.map(op=>p.ink[op.color]),['#8fe3f5','#8abaff','#8d74ff','#ffdae9'])
-  for(const wash of washes) {
-    assert.ok(wash.pts.every(x=>x>wash.radius && x<1-wash.radius))
+  const size=4*d.grid, wash=paintLayer(d.ops,size,p,true), blocks=paintLayer(d.ops,d.grid,p)
+  let count=0, sumX=0, sumY=0, xx=0, yy=0, xy=0
+  // Sample both layers over white before bloom and grain. Treat RGB 235+ as paper.
+  for(let y=0;y<size;y++) for(let x=0;x<size;x++){
+    const i=4*(y*size+x), j=4*(Math.floor(y/4)*d.grid+Math.floor(x/4))
+    const channel=c=>blocks[j+c]+(1-blocks[j+3])*(wash[i+c]+255*(1-wash[i+3]))
+    if(Math.min(channel(0),channel(1),channel(2))>=235)continue
+    const u=(x+.5)/size-.5, v=.5-(y+.5)/size
+    count++
+    sumX+=u;sumY+=v;xx+=u*u;yy+=v*v;xy+=u*v
   }
+  assert.ok(Math.abs(count/(size*size)-.4)<.02)
+  assert.ok(Math.hypot(sumX,sumY)/count<.02)
+  // Principal axis of the colored area, with positive angles rising to the right.
+  const angle=Math.atan2(2*(xy-sumX*sumY/count),xx-yy-(sumX**2-sumY**2)/count)*90/Math.PI
+  assert.ok(Math.abs(angle-35)<2)
 })
