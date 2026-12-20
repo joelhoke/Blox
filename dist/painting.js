@@ -46,88 +46,96 @@ export function blankCanvas(palette) {
     ...defaults, seed:943716, ops:[]}
 }
 export function starter() {
-  const doc = {...blankCanvas(PALETTES.indexOf(aurora)), grid:23, background:BACKGROUNDS.indexOf('Solid'),
-    solid:'#ffffff', softness:46, bloom:34, grain:22, seed:201224}
-  const [pink,teal,sky,blue,mint,violet]=[0,1,2,3,4,5]
+  const doc = {...blankCanvas(PALETTES.indexOf(firstLight)), grid:23, background:BACKGROUNDS.indexOf('Solid'),
+    solid:'#ffffff', softness:37, bloom:30, grain:22, seed:201224}
+  addAuroraWash(doc)
+
+  // Center the original 21-cell arrangement inside an extra cell of white margin.
+  const pane = (x,y,...args) => doc.ops.push(rectangle(doc.grid,x+1,y+1,...args))
+  pane(3,9,9,9,3,.31,true)
+  pane(9,3,9,9,1,.4,true)
+  pane(4,8,8,4,5,.26)
+  pane(10,10,7,3,0,.15)
+  pane(4,9,4,8,3,.46)
+  pane(7,13,6,5,5,.33)
+  pane(12,4,5,5,3,.49)
+  pane(11,4,3,7,4,.33)
+
+  // The two bands pass over one another on opposite sides of the center.
+  pane(3,8,3,7,3,.85)
+  pane(3,14,5,3,5,.81)
+  pane(4,16,6,2,2,.68)
+  pane(7,15,5,2,3,.6)
+  pane(10,12,3,5,1,.89)
+  pane(10,10,6,3,1,.75)
+  pane(13,10,4,2,0,.59)
+  pane(15,7,3,5,2,.76)
+  pane(16,4,2,5,5,.67)
+  pane(13,3,4,3,3,.76)
+  pane(9,3,6,2,2,.83)
+  pane(8,4,3,6,1,.83)
+  pane(7,7,3,3,0,.57)
+  pane(4,8,5,2,0,.79)
+  pane(4,9,2,3,1,.59)
+
+  // Reflected highlights and recessed blue centers.
+  pane(10,12,1,3,0,.82)
+  pane(14,10,2,1,0,.65)
+  pane(17,4,1,2,0,.79)
+  pane(5,14,2,1,2,.75)
+  pane(3,17,1,1,5,.65)
+  pane(6,6,1,1,1,.82)
+  pane(14,14,1,1,2,.96)
+  pane(6,11,4,4,4,.4)
+  pane(6,12,3,2,4,.46)
+  pane(11,5,3,4,4,.46)
+  pane(13,7,2,3,4,.41)
+  return doc
+}
+
+function addAuroraWash(doc) {
+  const pink=0, teal=1, sky=2, blue=3, violet=5
   const slope=Math.tan(35*Math.PI/180)
   const axis=x=>.5+(.5-x)*slope
 
-  // Each pair gives the horizontal position and an offset from the rising diagonal.
-  // Store ordinary wash paths so the ribbon stays editable.
-  function wash(color,opacity,radius,path) {
+  // Each pair is a horizontal position and an offset from the diagonal.
+  function wash(color,opacity,radius,path,kind='wash') {
     const pts=path.map((v,i)=>i%2 ? axis(path[i-1])+v : v)
-    doc.ops.push({kind:'wash',color,opacity,radius,pts})
+    doc.ops.push({kind,color,opacity,radius,pts})
   }
   // Wide fields fade back to white on both sides.
-  wash(violet,.5,.212,[0,-.036,.12,-.081,.23,-.076,.34,-.02])
-  wash(pink,.53,.189,[.19,-.084,.3,-.104,.45,-.035,.5,-.023])
-  wash(teal,.54,.216,[.29,.013,.44,.025,.58,-.006,.66,-.043])
-  wash(blue,.46,.205,[.54,.032,.65,.065,.76,.046,.86,0])
-  wash(violet,.55,.194,[.73,-.002,.84,-.054,.91,-.032,1,.038])
-  wash(pink,.64,.174,[.84,.06,.92,.056,1,.108])
+  wash(violet,.17,.134,[0,-.023,.12,-.051,.23,-.048,.34,-.013])
+  wash(pink,.32,.119,[.19,-.053,.3,-.066,.45,-.022,.5,-.014])
+  wash(teal,.25,.136,[.29,.008,.44,.016,.58,-.004,.66,-.027])
+  wash(blue,.14,.129,[.54,.02,.65,.041,.76,.029,.86,0])
+  wash(violet,.19,.122,[.73,-.001,.84,-.034,.91,-.02,1,.024])
+  wash(pink,.38,.11,[.84,.038,.92,.035,1,.068])
 
   // Narrower strands cross and catch the light at the folds.
-  wash(blue,.59,.112,[0,.056,.08,.051,.156,-.001,.24,-.022,.31,.004])
-  wash(violet,.63,.101,[.06,.059,.15,.016,.23,.012,.31,.055,.37,.065])
-  wash(sky,.72,.103,[.18,.008,.26,.03,.34,.076,.4,.083,.46,.06,.53,-.004,.59,-.068])
-  wash(teal,.8,.089,[.24,-.017,.31,.026,.385,.049,.46,.013,.52,-.047,.58,-.074,.625,-.074,.7,-.048])
-  wash(blue,.69,.101,[.425,.092,.51,.046,.575,.024,.64,.027,.69,.034,.79,.095])
-  wash(violet,.7,.087,[.57,.031,.63,.026,.71,.063,.77,.071,.86,.042,.935,-.009,1,-.022])
-  wash(sky,.65,.079,[.58,-.046,.635,-.048,.715,-.022,.785,-.02,.86,-.055,.96,-.069])
-  wash(pink,.7,.084,[.73,.097,.79,.091,.856,.058,.917,.052,1,.123])
-  wash(pink,.62,.059,[0,-.135,.07,-.11,.15,-.062,.215,-.04,.29,-.043])
-  wash(mint,.72,.06,[.16,-.031,.216,-.03,.295,.015,.372,.039,.42,.027,.48,-.011,.544,-.058])
-  wash(mint,.76,.041,[.53,-.058,.596,-.069,.64,-.062,.709,-.023,.77,-.005,.836,-.018,.94,-.067,1,-.079])
+  wash(blue,.24,.071,[0,.035,.08,.032,.156,-.001,.24,-.014,.31,.003])
+  wash(violet,.29,.064,[.06,.037,.15,.01,.23,.008,.31,.035,.37,.041])
+  wash(sky,.34,.065,[.18,.005,.26,.019,.34,.048,.4,.052,.46,.038,.53,-.003,.59,-.043])
+  wash(teal,.46,.056,[.24,-.011,.31,.016,.385,.031,.46,.008,.52,-.03,.58,-.047,.625,-.047,.7,-.03])
+  wash(blue,.28,.064,[.425,.058,.51,.029,.575,.015,.64,.017,.69,.021,.79,.06])
+  wash(violet,.32,.055,[.57,.02,.63,.016,.71,.04,.77,.045,.86,.026,.935,-.006,1,-.014])
+  wash(sky,.31,.05,[.58,-.029,.635,-.03,.715,-.014,.785,-.013,.86,-.035,.96,-.043])
+  wash(pink,.84,.058,[.73,.061,.79,.057,.856,.054,.917,.045,1,.073])
+  wash(pink,.83,.052,[0,-.085,.063,-.065,.145,-.029,.22,-.017,.29,-.027])
+  wash(teal,.55,.05,[.784,.01,.86,-.005,.92,-.029,1,-.018])
+  wash(teal,.47,.047,[0,.031,.068,.01,.118,-.027,.152,-.046,.24,-.067])
 
-  // Small groups of upright rays lift off the ribbon.
+  // Lift pigment for highlights without changing any of the blocks.
+  wash(teal,.3,.038,[.16,-.02,.216,-.019,.295,.009,.372,.025,.42,.017,.48,-.007,.544,-.037],'unwash')
+  wash(teal,.32,.026,[.53,-.037,.596,-.043,.64,-.039,.709,-.014,.77,-.003,.836,-.011,.94,-.042,1,-.05],'unwash')
   const groups=[[3,5],[7,12],[17,18],[20,23],[25,30],[33,34],[36,45]]
   for(const [start,end] of groups) for(let i=start;i<=end;i++) {
     const x=(i+.5)/48
-    const y=axis(x)+.024+.05*Math.sin(14*x+2.2)+.046*(x-.5)
-    const height=.097+.046*Math.sin(i*32.76)
-    const color=i%5===0 ? pink : i%4===0 ? sky : mint
-    const opacity=.21+.075*Math.sin(i*23.73), radius=.011+.009*Math.cos(i*4)**2
-    doc.ops.push({kind:'wash',color,opacity,radius,pts:[x,y,x+.016,y-height]})
+    const y=axis(x)+.015+.032*Math.sin(14*x+2.2)+.029*(x-.5)
+    const height=.098+.046*Math.sin(i*32.76)
+    const color=i%5===0 ? pink : i%4===0 ? sky : teal
+    const opacity=.1+.04*Math.sin(i*23.73), radius=.007+.006*Math.cos(i*4)**2
+    doc.ops.push({kind:color===teal?'unwash':'wash',color,opacity,radius,pts:[x,y,x+.016,y-height]})
   }
-
-  // Translucent, grid-aligned panes echo the changes in the light.
-  const pane = (...args) => doc.ops.push(rectangle(doc.grid,...args))
-  pane(0,18,3,2,violet,.23)
-  pane(2,16,4,4,blue,.22,true)
-  pane(3,17,4,2,violet,.33)
-  pane(4,15,2,3,pink,.34)
-  pane(5,15,4,3,blue,.44)
-  pane(6,14,3,2,mint,.42)
-  pane(7,12,3,4,teal,.43)
-  pane(8,13,4,4,sky,.26,true)
-  pane(9,12,2,3,teal,.37)
-  pane(10,10,3,3,mint,.33)
-  pane(11,11,4,3,blue,.34)
-  pane(12,8,4,4,sky,.39,true)
-  pane(13,9,3,3,blue,.48)
-  pane(14,8,3,2,teal,.37)
-  pane(16,6,3,4,violet,.41)
-  pane(17,7,3,2,pink,.39)
-  pane(18,5,4,3,sky,.3,true)
-  pane(20,4,3,2,pink,.29)
-
-  pane(3,16,1,1,mint,.36)
-  pane(6,17,2,1,violet,.45)
-  pane(7,14,1,1,mint,.62)
-  pane(9,11,1,1,teal,.35)
-  pane(11,13,1,1,teal,.54)
-  pane(12,10,1,2,sky,.47)
-  pane(14,11,1,1,violet,.44)
-  pane(15,8,1,1,mint,.48)
-  pane(18,7,1,1,mint,.51)
-  pane(19,5,1,1,violet,.46)
-  pane(4,18,1,1,violet,.53)
-  pane(8,15,1,1,teal,.61)
-  pane(10,12,1,1,mint,.56)
-  pane(13,11,2,1,blue,.51)
-  pane(14,10,1,1,pink,.54)
-  pane(17,6,2,1,violet,.39)
-  return doc
 }
 
 // Build fresh arrangements in grid coordinates. The result shares the painting format.
