@@ -1,10 +1,18 @@
 # Blox
 
-Blox is a browser-based studio inspired by Martin Grasser’s *Squares*. Every composition is generated and painted locally. No artwork from the collection is embedded or requested at runtime.
+Paint translucent blocks over soft washes of color, change the palette, and export a print-size PNG or an editable project. Blox runs entirely in your browser.
+
+![First Light in Blox, with interlocking blue and teal blocks over a pink and violet wash](docs/blox.jpg)
 
 ## Run locally
 
-From this folder, run `python3 -m http.server 4177 --bind 127.0.0.1 --directory dist` and open [Blox](http://127.0.0.1:4177/). No build step or package installation is needed. Run the tests with `node --test test/*.test.mjs` on a current Node.js installation.
+From the repository root, start a local server with Python 3.
+
+```sh
+python3 -m http.server 4177 --bind 127.0.0.1 --directory dist
+```
+
+Open [Blox](http://127.0.0.1:4177/) in a modern browser. The files in `dist/` are ready to serve without a build step or package installation.
 
 ## Paint
 
@@ -22,4 +30,16 @@ The latest composition autosaves to IndexedDB in this browser and origin. Undo h
 
 The starting artwork is an editable Blox project in `dist/first-light.blox.json`. A fresh session and **Restore example** each load a separate copy. Existing autosaves take precedence on startup.
 
-The project stores normalized paths and rectangles, palette indices or custom colors, seeds, background and effects. The renderer keeps sharp grid coverage separate from a continuous wash, diffuses a copy of the ink for softened transitions and adds seeded grain. Export uses the same rendering pipeline at full size. Only the files in `dist` are served. Inter is included under its OFL license.
+The project stores normalized paths and rectangles, palette indices or custom colors, seeds, background and effects. The renderer keeps sharp grid coverage separate from a continuous wash, diffuses a copy of the ink for softened transitions and adds seeded grain. Export uses the same rendering pipeline at full size.
+
+## Tests
+
+Run the test suite with a current version of Node.js.
+
+```sh
+node --test test/*.test.mjs
+```
+
+## Credits
+
+Martin Grasser’s *Squares* inspired Blox. The studio includes its own editable artwork. The bundled Inter typeface is distributed under the [SIL Open Font License](dist/font/LICENSE.txt).
