@@ -1,6 +1,6 @@
 # Blox
 
-Paint translucent blocks over soft washes of color, change the palette, and export a print-size PNG or an editable project. Blox runs entirely in your browser.
+Blox is a creative playground inspired by NFT art. Paint translucent blocks over soft washes of color, change the palette, and export a print-size PNG or an editable project. Everything runs in your browser.
 
 ![First Light in Blox, with interlocking blue and teal blocks over a pink and violet wash](docs/blox.jpg)
 
